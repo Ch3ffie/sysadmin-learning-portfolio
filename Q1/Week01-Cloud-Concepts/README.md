@@ -1,36 +1,37 @@
-# Week 01 — Azure Cloud Concepts & FinOps Cost Modeling (`Q1-W01`)
+# Week 1: AZ-900 Cloud Concepts & Pricing Calculator Comparison
 
-This folder contains the study documentation, error-log analysis, and Azure Pricing Calculator cost optimization deliverables for **Sprint Q1-W01** of my Microsoft Azure Fundamentals (`AZ-900`) and Systems Administration learning roadmap.
+Notes and lab files from my first week studying for AZ-900 (mostly Domain 1, plus a quick cost-modeling exercise to get comfortable with the Azure Pricing Calculator).
 
----
+## What's in this folder
+- `README.md` - this page
+- `shared-responsibility-matrix.md` - quick reference for who manages what across on-prem, IaaS, PaaS, and SaaS
+- `AZ-900-Domain1-ErrorLog.md` - questions I missed on the Microsoft Learn practice assessment (12/14/2026)
+- `ScenarioA-PAYG.xlsx` - baseline pay-as-you-go estimate exported from the calculator
+- `ScenarioB-RI-AHB.xlsx` - same workload with a 3-year reservation and Azure Hybrid Benefit on the VMs
+- `budget-alert-5usd-redacted.png` - still to do once my Azure free account is set up
 
-## Repository Contents
+## Pricing calculator comparison (East US)
 
-* **`README.md`** — Sprint overview, architecture summary, and FinOps TCO comparison results.
-* **`shared-responsibility-matrix.md`** — Reference guide mapping IaaS, PaaS, and SaaS boundaries, deployment models, SLA math, and cloud economics rules.
-* **`AZ-900-Domain1-ErrorLog.md`** — Root-cause remediation log from the official Microsoft Learn AZ-900 Practice Assessment (`Domain 1 Score: 13/14 — 92.9%`).
-* **`ScenarioA-PAYG.xlsx`** — Baseline Azure Pricing Calculator estimate using standard Pay-As-You-Go compute and licensing.
-* **`ScenarioB-RI-AHB.xlsx`** — Optimized Azure Pricing Calculator estimate applying **3-Year Reserved Instances** and **Azure Hybrid Benefit** to steady-state Windows compute.
-* **`budget-alert-5usd-redacted.png`** — Verification screenshot of the `$5.00/month` Azure Cost Management budget guardrail (`50% Actual`, `80% Actual`, `100% Forecasted`).
+I modeled a simple 3-part setup using the public Azure Pricing Calculator on 12/16/2026:
+- 2x Windows `D2s v5` VMs (2 vCPUs, 8 GB RAM, 730 hours/mo)
+- Azure SQL Database (Single DB, Hyperscale Serverless, Gen 5, 1 billed vCore, 32 GB storage, LRS)
+- Block Blob Storage (GPv2, Hot tier, 1,000 GB, LRS)
 
----
+| Service | Scenario A (PAYG) | Scenario B (3-yr RI + AHB) | Difference |
+| --- | --- | --- | --- |
+| VMs (2x D2s v5 Windows) | $274.48/mo | $55.39/mo | -$219.09/mo (-79.8%) |
+| Azure SQL Database | $8.38/mo | $8.38/mo | $0 |
+| Blob Storage (1,000 GB) | $21.84/mo | $21.84/mo | $0 |
+| **Monthly total** | **$304.70** | **$85.61** | **-$219.09 (-71.9%)** |
+| **Yearly total (12 mo)** | **$3,656.40** | **$1,027.32** | **-$2,629.08 (-71.9%)** |
 
-## Azure Pricing Calculator TCO Comparison (East US)
+SQL Serverless and Blob Storage stayed pay-as-you-go in both sheets, so the entire drop came from the Windows VMs.
 
-**Modeled Workload:**
-* **Compute:** 2x Windows `D2s v5` Virtual Machines (`2 vCPUs`, `8 GB RAM`, `730 hours/month`)
-* **Database:** Azure SQL Database (`Single Database`, `Serverless`, `Standard-series Gen 5`, `32 GB Storage`, `LRS`)
-* **Storage:** Block Blob Storage (`General Purpose v2`, `Hot Tier`, `1,000 GB`, `LRS`)
+## Gotchas & things I'd fix next time
+- Originally I picked `B2ms` VMs, but the calculator wouldn't let me pick a 1-year or 3-year reserved option on that size. I switched to `D2s v5` and re-exported Scenario A so both spreadsheets actually compare the same VM hardware.
+- A couple of calculator defaults stayed in both exports: SQL defaulted to Hyperscale Serverless (1 billed vCore), and the VM line item kept the default `5 GB outbound data transfer from East US to East Asia` plus `0 managed disks`. For a real quote I'd clean up the egress region and add OS disks so the estimate isn't misleading.
+- Practice test check (12/14/2026): I got 13/14 on Domain 1 (92.9%) and 35/50 overall across Domains 1 to 3. The stuff that tripped me up is in `AZ-900-Domain1-ErrorLog.md` (mainly thinking VNets were PaaS instead of IaaS, mixing up pre-deployment calculators with post-deployment Cost Management, and confusing spending limits with reservations).
 
-| Line Item | Scenario A: Pay-As-You-Go | Scenario B: 3-Yr RI + Hybrid Benefit | Monthly Savings |
-| :--- | :---: | :---: | :---: |
-| **Virtual Machines (`2x D2s v5 Windows`)** | $274.48 / mo | $55.39 / mo | -$219.09 / mo (-79.8%) |
-| **Azure SQL Database (Serverless)** | $8.38 / mo | $8.38 / mo | $0.00 / mo (0.0%) |
-| **Storage Account (`1,000 GB LRS`)** | $21.84 / mo | $21.84 / mo | $0.00 / mo (0.0%) |
-| **Total Monthly Cost** | **$304.70 / mo** | **$85.61 / mo** | **-$219.09 / mo (-71.9%)** |
-| **Total Annualized Cost (12 Months)** | **$3,656.40 / yr** | **$1,027.32 / yr** | **-$2,629.08 / yr (-71.9%)** |
-
-### Key FinOps Takeaways
-1. **Compute & Licensing Optimization:** Combining a **3-Year Reserved Instance** commitment with **Azure Hybrid Benefit** (reusing existing Windows Server licenses with Software Assurance) cut VM compute expenses by **79.8%** (`$274.48` down to `$55.39/month`).
-2. **Pre-Deployment vs. Post-Deployment Tooling:** The **Azure Pricing Calculator** and **TCO Calculator** model spend *before* deployment, whereas **Azure Cost Management + Billing** enforces budgets, forecasts, and cost-allocation tags *after* resources are live.
-3. **Guardrails vs. Discounts:** **Azure Reservations** reduce steady-state production costs without affecting VM performance, whereas **Spending Limits** suspend free/sponsored subscriptions once credits are exhausted.
+## Still left for Week 1
+- Create a personal Azure free account and turn on Authenticator MFA
+- Set up a $5/month budget alert (50% actual, 80% actual, 100% forecasted) and upload a redacted screenshot
